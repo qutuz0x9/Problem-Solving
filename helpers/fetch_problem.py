@@ -138,7 +138,8 @@ def fetch_leetcode(url, parts):
 
     query = (
         "query q($s: String!) { question(titleSlug: $s) "
-        "{ questionFrontendId title titleSlug difficulty topicTags { name } content isPaidOnly } }"
+        "{ questionFrontendId title titleSlug difficulty topicTags { name } content isPaidOnly "
+        "codeSnippets { langSlug code } } }"
     )
     data = request(
         "https://leetcode.com/graphql",
@@ -164,6 +165,7 @@ def fetch_leetcode(url, parts):
         "statement_markdown": html_to_markdown(content) if content else "",
         "statement_missing": not content,
         "note": "premium problem, statement not available" if not content else "",
+        "starter_code": {s["langSlug"]: s["code"] for s in question.get("codeSnippets") or []},
     }
 
 
