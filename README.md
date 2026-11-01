@@ -23,7 +23,7 @@ auto-generated problem index.
 - **Docs that lint clean** — `make docs` checks every Markdown file (markdownlint rules, aligned tables, links and
   anchors), the editor uses the same rules, and CI runs it.
 - **Optional Claude Code helpers** — build a problem's README from its URL, plus
-  agents for hints, reviews, tests, docs, benchmarks and patterns.
+  agents for reviews, tests, docs and benchmarks.
 
 ## 📁 Project structure
 
@@ -33,7 +33,6 @@ problems/              # solved problems, organized by platform
   codeforces/<slug>/   # e.g. 4a-watermelon
   codewars/<slug>/     # e.g. multiply-numbers
   other/<slug>/        # company/custom questions
-patterns/              # cross-reference index of problem-solving techniques
 helpers/               # scaffold, fetch, test/lint/bench dispatch, index generator, templates
 .claude/               # Claude Code skills and agents (optional)
 .github/workflows/     # CI: runs `make test`, `make lint` and `make docs` on every push/PR
@@ -106,7 +105,7 @@ installs everything. Install commands are in
 ## 🤖 Claude Code (optional)
 
 Everything works without AI tooling. With [Claude Code](https://claude.com/claude-code),
-`.claude/` adds three skills and six agents (details in
+`.claude/` adds three skills and four agents (details in
 [`USAGE.md` §9](USAGE.md#9-working-with-claude-code-optional) and
 [`AGENTS_USAGE.md`](AGENTS_USAGE.md)); none of them commits on its own.
 
@@ -115,12 +114,12 @@ Everything works without AI tooling. With [Claude Code](https://claude.com/claud
 | `/problem-readme <url> [lang]` | Fetches a problem, runs `make new`, and fills the README                                                                                    |
 | `/docs-check`                  | Checks and fixes the Markdown docs (`make docs FIX=1`), then repairs what is left                                                           |
 | `/git-commit`                  | Writes a Conventional Commits message; you approve it before it commits                                                                     |
-| `hint-coach`                   | Gives hints without revealing the solution                                                                                                  |
 | `solution-reviewer`            | Reviews a solution (read-only) and runs test and lint                                                                                       |
 | `test-writer`                  | Replaces the placeholder test with real cases                                                                                               |
-| `problem-documenter`           | Fills Approach/Complexity, links a pattern, runs `make index`                                                                               |
+| `problem-documenter`           | Fills Approach/Complexity, runs `make index`                                                                                                |
 | `benchmark-runner`             | Writes the benchmark input builder and checks growth vs your complexity claim                                                               |
-| `pattern-tutor`                | Studies a pattern by following `.claude/prompts/study-pattern.md` (diagrams, verified C++ example, summary table); writes `patterns/` files |
+
+The solving process runs on the personal skills `/new-problem`, `/explain-pattern`, `/hint-coach` and `/attempt-review`, which save hints, attempts and pattern explanations to an Obsidian vault.
 
 Claude also follows `.claude/rules/markdown.md`, and a hook lints every Markdown file it edits and reports the
 problems back, so docs it writes pass `make docs` the first time.
@@ -131,7 +130,6 @@ problems back, so docs it writes pass `make docs` the first time.
 - [`WORKFLOW.md`](WORKFLOW.md) — one problem end to end: create a C++ problem, use the agents, push it to GitHub
 - [`AGENTS_USAGE.md`](AGENTS_USAGE.md) — the Claude Code agents: when to use each, examples, output shapes
 - [`problems/README.md`](problems/README.md) — directory layout & naming conventions
-- [`patterns/README.md`](patterns/README.md) — pattern/technique cross-reference index
 - [`CLAUDE.md`](CLAUDE.md) — guidance for Claude Code working in this repo
 
 ## Problem Index

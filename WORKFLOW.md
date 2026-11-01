@@ -14,7 +14,7 @@ flowchart TD
     A["Pick a problem URL"] --> B["/problem-readme URL cpp"]
     B --> C["Read the README"]
     C --> D{"Stuck?"}
-    D -->|yes| E["hint-coach"]
+    D -->|yes| E["/hint-coach"]
     E --> D
     D -->|no| F["Implement solution.cpp"]
     F --> G["test-writer"]
@@ -41,12 +41,12 @@ flowchart TD
 | Step | Who                       | Command or prompt                                     | Done when                                     |
 |------|---------------------------|-------------------------------------------------------|-----------------------------------------------|
 | 1    | `/problem-readme` skill   | `/problem-readme <url> cpp`                           | The folder exists and its README is filled    |
-| 2    | You, plus `hint-coach`    | `use hint-coach on <folder>`                          | You have an approach                          |
+| 2    | You, plus `/hint-coach`   | `/hint-coach <number>`                                | You have an approach                          |
 | 3    | You                       | Edit `solution.h`, `solution.cpp`                     | It compiles                                   |
 | 4    | `test-writer`             | `use test-writer on <folder>`                         | `make test` passes with real assertions       |
 | 5    | `solution-reviewer`       | `use solution-reviewer on <folder>`                   | The verdict is `ready`                        |
 | 6    | `benchmark-runner`        | `use benchmark-runner on <folder>`                    | The growth matches your complexity claim      |
-| 7    | `problem-documenter`      | `use problem-documenter on <folder>`                  | README complete, pattern linked, index synced |
+| 7    | `problem-documenter`      | `use problem-documenter on <folder>`                  | README complete, index synced                 |
 | 8    | You                       | `make test`, `make lint`, `make docs`                 | All three pass                                |
 | 9    | You, plus `/git-commit`   | `git add <paths>`, then `/git-commit`                 | One commit with the message you approved      |
 | 10   | You                       | `git push origin main`                                | CI is green                                   |
@@ -104,12 +104,12 @@ they decide which complexity is enough.
 If you are stuck, ask for a hint without the answer:
 
 ```txt
-use hint-coach on problems/leetcode/0219-contains-duplicate-ii, I'm stuck
+/hint-coach 219
 ```
 
-It answers one level at a time (reframe, direction, key idea, structure) and stops. Say `next hint` to go one level
-deeper. It never writes solution code. To learn a technique in general, using other examples, ask
-`use pattern-tutor to explain sliding window` instead.
+It answers one level at a time, from 0 to 5, and stops. Say `next hint` to go one level deeper. It never writes the
+solution, and it saves each hint in the problem's Obsidian note. For each try, `/attempt-review` tests your code and gives
+one hint. To learn a technique in general, use `/explain-pattern sliding window`.
 
 ## Step 3: implement the solution
 
@@ -227,14 +227,11 @@ solution grows about `x7` to `x10` per step, which matches the `O(n)` you would 
 use problem-documenter on problems/leetcode/0219-contains-duplicate-ii
 ```
 
-It fills the README's **Approach** and **Complexity** from your actual code (no `TODO` left), adds a link to the problem
-under the matching file in `patterns/` (a one-line insertion if that file has your uncommitted edits), and runs
+It fills the README's **Approach** and **Complexity** from your actual code (no `TODO` left), and runs
 `make index` so the root README's Problem Index lists the problem. It reports every file it changed and anything it was
 unsure about.
 
-**Without the agent:** write the two README sections, add a bullet such as
-`- [leetcode/0219-contains-duplicate-ii](../problems/leetcode/0219-contains-duplicate-ii) (C++)` under `## Problems`
-in the right `patterns/` file, and run `make index`.
+**Without the agent:** write the two README sections and run `make index`.
 
 ## Step 8: run the checks
 
@@ -274,11 +271,11 @@ Claude Code also lints every Markdown file it edits (a hook), so most Markdown p
 Stage the files of this one problem, by path, and check what is staged:
 
 ```sh
-git add problems/leetcode/0219-contains-duplicate-ii README.md patterns/
+git add problems/leetcode/0219-contains-duplicate-ii README.md
 git status --short
 ```
 
-If you are still editing other files in `patterns/`, add only the pattern file that got the link. Then, in Claude Code:
+Then, in Claude Code:
 
 ```txt
 /git-commit
@@ -298,8 +295,7 @@ O(n*k) brute-force window scan.
 Co-Authored-By: <the attribution line for your session>
 ```
 
-If the changes span several scopes, the skill may suggest splitting, for example one commit for the problem and one
-`docs(patterns): ...` for the pattern link. That is fine: approve each message in turn.
+If the changes span several scopes, the skill may suggest splitting them. That is fine: approve each message in turn.
 
 **Without Claude Code:** `git commit` with a message in the same style. See
 [`USAGE.md` Step 10](USAGE.md#step-10--update-the-problem-index-and-commit).
@@ -329,7 +325,7 @@ of pushing to `main`.
 - [ ] `solution.h` and `solution.cpp` implement the problem, and `test.cpp` and `benchmark.cpp` use the real signature
 - [ ] `make test`, `make lint` and `make docs` pass
 - [ ] The benchmark's growth matches the complexity in the README
-- [ ] The problem is linked under a file in `patterns/`, and the Problem Index lists it
+- [ ] The Problem Index lists the problem
 - [ ] One commit with an approved message, pushed, and CI is green
 
 ## Variations

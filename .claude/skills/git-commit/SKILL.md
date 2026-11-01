@@ -87,7 +87,6 @@ Derive the scope from the changed paths. Current scopes in this repo:
 | Paths                                                                                                                                               | Scope                                                |
 |-----------------------------------------------------------------------------------------------------------------------------------------------------|------------------------------------------------------|
 | `problems/<platform>/<slug>/`                                                                                                                       | `<platform>` (leetcode, codeforces, codewars, other) |
-| `patterns/`                                                                                                                                         | `patterns`                                           |
 | `helpers/`, `Makefile`                                                                                                                              | `helpers`                                            |
 | `.github/workflows/`                                                                                                                                | `ci`                                                 |
 | `README.md`, `USAGE.md`, `AGENTS_USAGE.md`, `WORKFLOW.md`, `problems/README.md`                                                                     | `docs`                                               |
@@ -149,10 +148,10 @@ Co-Authored-By: Claude Sonnet 5 <noreply@anthropic.com>
 ### Docs change
 
 ```txt
-docs(patterns): link 0349 to the hash-set pattern
+docs(readme): explain how to read the benchmark growth column
 
-The pattern index had no entry for hash-set lookups, so problems that
-use them were not discoverable from patterns/.
+The numbers were hard to interpret without knowing that each size is
+10x the one before it.
 
 Co-Authored-By: Claude Sonnet 5 <noreply@anthropic.com>
 ```

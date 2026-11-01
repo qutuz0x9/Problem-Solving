@@ -17,6 +17,7 @@ placeholder test; your job is to replace it with meaningful assertions.
 - **If the solution is still a stub** (`TODO`, `unimplemented!`, `NotImplementedError`, or a `solve()` with no
   arguments that returns a dummy value), stop and tell the user. Tests written against a stub are meaningless.
 - Look at the template for the language in `helpers/templates/<lang>/` so your test matches the scaffold's layout.
+- The function may keep LeetCode's name instead of `solve`. Import what the solution file really exports, including `ListNode` or `TreeNode`.
 
 ## Scope
 

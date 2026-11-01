@@ -37,7 +37,8 @@ and median time plus a `growth` column (the minimum time versus the previous siz
 2. **The sizes**: keep 10, 100, 1,000, 10,000 and 100,000 (each 10x the last) unless the constraints or the complexity
    say otherwise. Lower them for quadratic or slower solutions so a run finishes in seconds, and raise them up to the
    README's maximum for fast ones.
-3. **The call**: pass the input to `solve(...)`, and keep the result alive so the compiler cannot delete the call
+3. **The call**: pass the input to `solve(...)` (the function may keep LeetCode's name, so import and call what the
+   solution file really exports), and keep the result alive so the compiler cannot delete the call
    (`Keep(...)` in C++, `black_box(...)` in Rust, a package-level `sink` in Go).
 
 ## Running it

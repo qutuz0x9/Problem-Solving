@@ -1,6 +1,6 @@
 # Agents Usage Guide
 
-How to use the six Claude Code agents in this repo: when to call each one, what to say, what it reads and changes,
+How to use the four Claude Code agents in this repo: when to call each one, what to say, what it reads and changes,
 and what its answer looks like. For the rest of the repo (scaffolding, tests, benchmarks, lint) see
 [`USAGE.md`](USAGE.md); this guide expands [`USAGE.md` §9](USAGE.md#9-working-with-claude-code-optional).
 
@@ -11,18 +11,16 @@ and what its answer looks like. For the rest of the repo (scaffolding, tests, be
 
 ## 1. Overview
 
-| Agent                | Use it to...                                                          | Reads                                 | Changes                    | Model  |
-|----------------------|-----------------------------------------------------------------------|---------------------------------------|----------------------------|--------|
-| `hint-coach`         | Get hints when stuck, without the solution                            | Problem folder, `patterns/`           | Nothing (read-only)        | sonnet |
-| `solution-reviewer`  | Review a finished solution and run test and lint                      | The whole problem folder              | Nothing (read-only)        | sonnet |
-| `test-writer`        | Replace the placeholder test with real cases                          | README, solution, language template   | Only the test file         | sonnet |
-| `problem-documenter` | Fill README TODOs, link a pattern, refresh the index                  | README, solution, `patterns/`         | README, `patterns/`, index | haiku  |
-| `benchmark-runner`   | Write the benchmark input builder and check growth vs your complexity | README, solution, benchmark file      | Only the benchmark file    | sonnet |
-| `pattern-tutor`      | Explain patterns; write or audit `patterns/` files                    | `patterns/`, and a problem when asked | Only files in `patterns/`  | sonnet |
+| Agent                | Use it to...                                                          | Reads                               | Changes                 | Model  |
+|----------------------|-----------------------------------------------------------------------|-------------------------------------|-------------------------|--------|
+| `solution-reviewer`  | Review a finished solution and run test and lint                      | The whole problem folder            | Nothing (read-only)     | sonnet |
+| `test-writer`        | Replace the placeholder test with real cases                          | README, solution, language template | Only the test file      | sonnet |
+| `problem-documenter` | Fill README TODOs, refresh the index                                  | README, solution                    | README, index           | haiku  |
+| `benchmark-runner`   | Write the benchmark input builder and check growth vs your complexity | README, solution, benchmark file    | Only the benchmark file | sonnet |
 
 What every agent has in common:
 
-- It reads `CLAUDE.md` first and works on one problem folder (or, for `pattern-tutor`, on `patterns/`).
+- It reads `CLAUDE.md` first and works on one problem folder.
 - It **never commits and never stages**. Commit with [`/git-commit`](USAGE.md#step-10--update-the-problem-index-and-commit).
 - The agents that need a working solution (`test-writer`, `problem-documenter`, `benchmark-runner`) **stop and tell you**
   if the solution is still a stub. `solution-reviewer` reports it as a blocking issue instead.
@@ -39,8 +37,8 @@ There are two ways:
    use solution-reviewer on problems/leetcode/0219-contains-duplicate-ii
    ```
 
-2. **Automatically.** Claude picks an agent when your request matches its description, for example "I'm stuck on
-   0219, give me a hint" reaches `hint-coach`.
+2. **Automatically.** Claude picks an agent when your request matches its description, for example "write real tests
+   for 0219" reaches `test-writer`.
 
 Good to know:
 
@@ -53,63 +51,10 @@ Good to know:
 
 ## 3. The agents
 
-### 3.1 hint-coach
+### 3.1 solution-reviewer
 
-**Use it when** you are stuck and want a nudge, want your approach checked, or do not understand why an attempt
-fails, but you do **not** want the answer.
-
-**Try saying:**
-
-- `use hint-coach on problems/leetcode/0219-contains-duplicate-ii, I'm stuck`
-- `next hint`
-- `hint-coach: why does my solution fail on nums = [1,2,3,1], k = 3?`
-
-**Reads** the problem `README.md` and your `solution.<ext>`; may look at `patterns/` to name a technique. It never
-opens other problems' solutions.
-
-**Changes** nothing (its tools are read-only).
-
-**Hard rule:** it never writes solution code and never gives the full algorithm at once. If you ask for the
-solution it says so and tells you to ask the main Claude session.
-
-**Output shape.** There is no fixed template, but it follows a ladder, one hint per answer, and says which level it
-is giving. You move up only by saying you are still stuck:
-
-| Level | Name      | What you get                                                                                |
-|-------|-----------|---------------------------------------------------------------------------------------------|
-| 1     | Reframe   | The task restated, the brute-force cost, and a question about the bottleneck                |
-| 2     | Direction | The family of technique or data structure, without how to use it                            |
-| 3     | Key idea  | The invariant or observation in words, plus a tiny worked example                           |
-| 4     | Structure | The state you keep, what updates per step, when to stop, and the edge cases (no pseudocode) |
-
-When you share an attempt it finds where it breaks with a small failing input, points at the wrong line or idea, and
-asks a question that leads you to the fix.
-
-**Example (illustrative):**
-
-```txt
-> use hint-coach on problems/leetcode/0219-contains-duplicate-ii
-
-Level 1: Reframe
-
-You need to know whether some value appears at two positions i and j with
-abs(i - j) <= k. Comparing every pair costs O(n^2), and n can reach 10^5.
-
-Which part of that brute force repeats work? What would you like to remember
-while you scan the array once from left to right?
-
-> next hint
-
-Level 2: Direction
-
-Two things are worth thinking about: a structure that answers "have I seen this
-value, and where?" in constant time, and the fact that only the last k
-positions can matter. Which pattern in patterns/ fits both ideas?
-```
-
-### 3.2 solution-reviewer
-
-**Use it when** you finished a solution and want it checked before you commit.
+**Use it when** the problem is solved and you want it checked before you commit. It names problems directly, so while you're
+still solving, use `/attempt-review` instead, which gives a hint rather than the fix.
 
 **Try saying:**
 
@@ -160,7 +105,7 @@ Suggestions
 make test: pass   make lint: fail
 ```
 
-### 3.3 test-writer
+### 3.2 test-writer
 
 **Use it when** the solution works and the problem's test file is still the scaffold placeholder.
 
@@ -218,7 +163,7 @@ Expected values were worked out by hand from the statement. Formatted with clang
 make test: pass   make lint: pass
 ```
 
-### 3.4 problem-documenter
+### 3.3 problem-documenter
 
 **Use it when** the solution and its tests are done and you want the paperwork finished.
 
@@ -226,17 +171,14 @@ make test: pass   make lint: pass
 
 - `use problem-documenter on problems/leetcode/0219-contains-duplicate-ii`
 
-**Does three things:**
+**Does two things:**
 
 1. **Fills the problem README** from the template: a clean title (the root index uses it), Link, Difficulty, Tags, a
    paraphrased Problem, and **Approach and Complexity derived from your actual code**. It leaves no `TODO`, and asks
    you instead of guessing difficulty, tags, a URL or a statement it does not know.
-2. **Links the problem under `patterns/`**: adds `- [leetcode/0219-...](../problems/leetcode/0219-...) (C++)` under
-   `## Problems` in the matching pattern file (or creates a new pattern file and indexes it). If the file has your
-   uncommitted edits it makes only a minimal insertion and tells you.
-3. **Refreshes the index** with `make index`, and checks that only the index table changed.
+2. **Refreshes the index** with `make index`, and checks that only the index table changed.
 
-**Reads** the README, the solution and `patterns/`. **Runs** `make index`, `make docs` and read-only `git` commands. **Stops** if
+**Reads** the README and the solution. **Runs** `make index`, `make docs` and read-only `git` commands. **Stops** if
 the solution is still a stub.
 
 **Output shape.** No fixed template. The prompt asks for:
@@ -244,7 +186,6 @@ the solution is still a stub.
 ```txt
 - every file changed
 - what was filled in
-- which pattern(s) were linked
 - anything it was unsure about (difficulty, tags, statement)
 - a suggestion to commit with /git-commit
 ```
@@ -255,16 +196,13 @@ the solution is still a stub.
 Changed files
 - problems/leetcode/0219-contains-duplicate-ii/README.md: Approach and Complexity filled in (hash map of last
   seen index; O(n) time, O(n) space). No TODO left.
-- patterns/sliding-window.md: added one link under ## Problems. The file has your uncommitted edits, so I made a
-  one-line insertion and touched nothing else.
 - README.md: ran make index; only the Problem Index table was checked, and the row title is correct.
 
-Linked patterns: sliding-window
 Unsure: nothing. Difficulty and tags were already filled in.
 Next: stage these files and run /git-commit.
 ```
 
-### 3.5 benchmark-runner
+### 3.4 benchmark-runner
 
 **Use it when** the solution works and you want to know how fast it is, or whether it scales the way your README
 claims.
@@ -315,85 +253,6 @@ The smallest size is timer noise, so I ignored it. Ran 3 times; results agreed w
 Verdict: the timings match the O(n) claim in the README.
 ```
 
-### 3.6 pattern-tutor
-
-**Use it when** you want to study a technique, know which pattern fits a problem, or want a `patterns/` file
-written, improved or checked. It follows your study prompt, `.claude/prompts/study-pattern.md`, so edit that file to
-change what an explanation contains. It has two jobs (and a quiz mode).
-
-**Try saying:**
-
-- `use pattern-tutor to explain sliding window`
-- `which pattern fits problems/leetcode/0349-intersection-of-two-arrays?`
-- `pattern-tutor: how do I tell two pointers from sliding window?`
-- `pattern-tutor: quiz me on patterns`
-- `pattern-tutor: write patterns/hash-map.md`
-- `pattern-tutor: audit patterns/`
-
-**Job 1: study a pattern (written to `patterns/<name>.md`).** "Explain X" writes the study notes into that pattern file
-(creating it and adding it to the index, or extending it while keeping your uncommitted edits) and replies in chat
-with only a short summary and the path. Questions about one specific problem ("which pattern fits ...") and quiz mode
-stay in chat. It uses a *different* example from the problem you are working on. If you ask which pattern fits a
-problem you have **not solved yet**, it names the pattern and its signals but does not lay out the algorithm (use
-`hint-coach` for that). If the problem is already implemented, it can discuss it freely.
-
-**Output shape (explain).** The file follows the nine steps of the study prompt, one section each, in this order (the
-chat reply is just a short summary):
-
-```txt
-1. Definition
-2. How it works (the full operation, theoretically)
-3. Complexity (time and space)
-4. Diagram (ASCII)
-5. Mermaid diagram (a decision flow of the loop)
-6. How to recognize it
-7. Common mistakes
-8. Code example (simple C++, compiled and run first, then explained and traced)
-9. Summary table: Mental model, Template, Recognize, Mistakes
-```
-
-**Example (illustrative), the summary table at the end of a file:**
-
-```markdown
-| Part         | Summary                                                                 |
-|--------------|-------------------------------------------------------------------------|
-| Mental model | A window [l..r] that slides right; add what enters, drop what leaves.   |
-| Template     | Grow r each step, shrink l while the window is invalid, record the best. |
-| Recognize    | "Contiguous subarray or substring", "longest or shortest such that ...". |
-| Mistakes     | Off-by-one at the window edge; using it with negatives and a sum target. |
-```
-
-**Quiz mode.** It gives a paraphrased problem statement, waits for you to name the pattern, then reveals the answer
-and the signals you should have spotted.
-
-**Job 2: write, update or audit `patterns/`.** Pattern files use the study layout above, followed by a final
-`## Problems` section. The `## Problems` list is **never rewritten** (it belongs to you and to `problem-documenter`),
-the agent checks `git diff patterns/<file>` before editing so your uncommitted edits survive, and it does not migrate
-files written in the older C++ layout unless you ask. New pattern files are added to the index in
-`patterns/README.md`. It checks the files it writes with `make docs`.
-
-**Output shape (write or audit).** No fixed template. The prompt asks for:
-
-```txt
-- the files changed, what was added, and what was preserved
-- what was verified (C++ compiled and run, links checked, whether the Mermaid diagrams were rendered)
-- anything it was unsure about
-```
-
-**Example (illustrative), audit:**
-
-```txt
-Audit of patterns/
-
-Index:     5 entries, 5 files. Consistent.
-Layout:    0 of 5 files follow the layout (each has only a title, a TODO description and ## Problems).
-TODO left: 5 of 5 files.
-Links:     no entries under ## Problems yet, so nothing to check.
-C++:       no code blocks yet.
-
-Nothing was changed. Say which pattern to write first.
-```
-
 ## 4. Putting them together
 
 A typical order for one problem. Each step is a separate request, and you decide what to fix between them:
@@ -401,39 +260,32 @@ A typical order for one problem. Each step is a separate request, and you decide
 | Step | You say                                                  | What comes back                                       |
 |------|----------------------------------------------------------|-------------------------------------------------------|
 | 1    | `/problem-readme <url> cpp`                              | The scaffolded folder with a filled README            |
-| 2    | (you solve it; `use hint-coach on ...` if you get stuck) | One hint at a time                                    |
+| 2    | (you solve it; `/hint-coach` if you get stuck)           | One hint at a time                                    |
 | 3    | `use test-writer on ...`                                 | Real test cases, and test and lint results            |
 | 4    | `use solution-reviewer on ...`                           | A verdict with file and line findings                 |
 | 5    | `use benchmark-runner on ...`                            | A timing table and a verdict on your complexity claim |
 | 6    | `use problem-documenter on ...`                          | The README, pattern link and index updated            |
 | 7    | `git add <paths>` then `/git-commit`                     | A commit message for you to approve                   |
 
-Alongside these, `use pattern-tutor to explain <technique>` whenever you want to learn the idea behind a pattern.
-
 ## 5. Which one do I use?
 
 | You want to...                                       | Use                                        |
 |------------------------------------------------------|--------------------------------------------|
-| A nudge on the problem you are stuck on, no spoilers | `hint-coach`                               |
-| To learn a technique, using other examples           | `pattern-tutor`                            |
-| Which pattern fits a problem you have already solved | `pattern-tutor`                            |
+| A nudge on the problem you are stuck on, no spoilers | the `/hint-coach` skill (not an agent)     |
+| Each try checked, with a hint instead of the fix     | the `/attempt-review` skill (not an agent) |
+| To learn a technique                                 | `/codebase-output` (saves to the vault)    |
 | Your finished solution checked                       | `solution-reviewer`                        |
 | Real tests instead of the placeholder                | `test-writer`                              |
 | To know how fast it is, or whether it scales         | `benchmark-runner`                         |
-| The README, pattern links and index finished         | `problem-documenter`                       |
+| The README and index finished                        | `problem-documenter`                       |
 | A new problem folder and README from a URL           | the `/problem-readme` skill (not an agent) |
 | A commit                                             | the `/git-commit` skill (not an agent)     |
-
-`hint-coach` versus `pattern-tutor`: `hint-coach` helps you solve *this* problem without spoiling it, one hint at a
-time. `pattern-tutor` teaches the *technique* in general, with examples that are not your current problem.
 
 ## 6. Troubleshooting and customizing
 
 - **"Agent not found"** — agents load when Claude Code starts. Restart it, or open `/agents`.
 - **An agent says "the solution is still a stub"** — `test-writer`, `problem-documenter` and `benchmark-runner` stop
   until `solve` is implemented. `solution-reviewer` reports it as `Verdict: blocked` instead.
-- **It did not touch a `patterns/` file I expected** — with uncommitted edits in that file, `problem-documenter` and
-  `pattern-tutor` insert minimally or ask first. That is intended.
 - **The answer is shorter than the examples here** — you are reading Claude's relay of the report. Ask "show me the
   full report".
 - **I want to see what it changed** — run `git status` and `git diff`. Every agent's edits are limited to the files in

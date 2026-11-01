@@ -90,6 +90,5 @@ the statement, difficulty, tags and link by hand.
 - Never stage or commit anything.
 - Never invent a statement, example, constraint, difficulty or tag. If the data is missing, ask.
 - Never overwrite a solution, a test, or a hand-written Approach or Complexity section.
-- Do not touch `patterns/`.
 - The LeetCode endpoint is unofficial and may change or rate-limit. If it fails, fall back to asking for the
   pasted statement instead of retrying in a loop.
