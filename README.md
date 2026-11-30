@@ -35,7 +35,7 @@ problems/              # solved problems, organized by platform
   other/<slug>/        # company/custom questions
 helpers/               # scaffold, fetch, test/lint/bench dispatch, index generator, templates
 .claude/               # Claude Code skills and agents (optional)
-.github/workflows/     # CI: runs `make test`, `make lint` and `make docs` on every push/PR
+.github/               # CI and PR checks, issue forms, PR template, CONTRIBUTING.md, Dependabot
 package.json           # pinned JS/TS tooling; run `npm install` once
 eslint.config.js       # ESLint flat config for JS/TS problems
 .markdownlint.jsonc     # Markdown lint rules (also read by the editor)

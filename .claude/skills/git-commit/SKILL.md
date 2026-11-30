@@ -207,7 +207,7 @@ Derive the scope from the changed paths. Current scopes in this repo:
 |-----------------------------------------------------------------------------------------------------------------------------------------------------|------------------------------------------------------|
 | `problems/<platform>/<slug>/`                                                                                                                       | `<platform>` (leetcode, codeforces, codewars, other) |
 | `helpers/`, `Makefile`                                                                                                                              | `helpers`                                            |
-| `.github/workflows/`                                                                                                                                | `ci`                                                 |
+| `.github/`                                                                                                                                          | `ci`                                                 |
 | `README.md`, `USAGE.md`, `AGENTS_USAGE.md`, `WORKFLOW.md`, `problems/README.md`                                                                     | none: `docs: ...` (the type already says it)         |
 | `.claude/`, `CLAUDE.md`                                                                                                                             | `claude`                                             |
 | `.clang-format`, `ruff.toml`, `.golangci.yml`, `eslint.config.js`, `rustfmt.toml`, `.prettierrc`, `.markdownlint.jsonc`, `.markdownlint-cli2.jsonc` | `lint`                                               |

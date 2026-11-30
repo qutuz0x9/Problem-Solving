@@ -1,7 +1,7 @@
 # Workflow: from a problem URL to GitHub
 
 This is the whole path for one C++ problem: create it from a URL, solve it, let the agents test, review, benchmark and
-document it, then commit and push it. The running example is LeetCode 219, *Contains Duplicate II*.
+document it, then commit it and open a pull request. The running example is LeetCode 219, *Contains Duplicate II*.
 
 Everything here also works without Claude Code: each agent step can be done by hand, and the manual route is noted in
 the step. The agents never commit and never stage files. Only you commit, with `/git-commit`. For what each agent does and what its
@@ -29,11 +29,12 @@ flowchart TD
     M -->|no| N["clang-format -i or make docs FIX=1"]
     N --> M
     M -->|yes| O["git add, then /git-commit"]
-    O --> P["git push origin main"]
+    O --> P["Push the branch, open a pull request"]
     P --> Q{"CI green?"}
     Q -->|no| R["Fix it and commit again"]
     R --> P
-    Q -->|yes| S["Done"]
+    Q -->|yes| T["Squash and merge"]
+    T --> S["Done"]
 ```
 
 ## Who does what
@@ -49,7 +50,7 @@ flowchart TD
 | 7    | `problem-documenter`      | `use problem-documenter on <folder>`                  | README complete, index synced                 |
 | 8    | You                       | `make test`, `make lint`, `make docs`                 | All three pass                                |
 | 9    | You, plus `/git-commit`   | `git add <paths>`, then `/git-commit`                 | One commit with the message you approved      |
-| 10   | You                       | `git push origin main`                                | CI is green                                   |
+| 10   | You                       | `git push`, then `gh pr create --web`                 | CI is green and the pull request is merged    |
 
 ## Before you start
 
@@ -67,7 +68,14 @@ when it starts, so restart it after pulling new ones.
 
 ## Step 1: create the problem from a URL
 
-In Claude Code:
+Start on a new branch, because `main` only accepts pull requests:
+
+```sh
+git switch main && git pull
+git switch -c solve/0219-contains-duplicate-ii
+```
+
+Then, in Claude Code:
 
 ```txt
 /problem-readme https://leetcode.com/problems/contains-duplicate-ii/ cpp
@@ -300,24 +308,33 @@ If the changes span several scopes, the skill may suggest splitting them. That i
 **Without Claude Code:** `git commit` with a message in the same style. See
 [`USAGE.md` Step 10](USAGE.md#step-10--update-the-problem-index-and-commit).
 
-## Step 10: push and watch CI
+## Step 10: open a pull request and watch CI
 
-This repo commits straight to `main`:
+Push the branch and open a pull request. The browser shows the pull request template: fill it in, and put the issue's
+number after `Closes #`.
 
 ```sh
-git push origin main
+git push -u origin HEAD
+gh pr create --web
 ```
 
 GitHub Actions then runs `make test`, `make lint` and `make docs` on Ubuntu with every toolchain installed, so nothing
-is skipped there. Watch it in the repository's Actions tab, or from the terminal with the GitHub CLI:
+is skipped there. It also checks the problem index, the pull request's title and the issue it closes. Watch it on the
+pull request's page, or from the terminal:
 
 ```sh
-gh run watch
+gh pr checks --watch
+```
+
+Once it is green, merge it. That closes the issue and deletes the branch:
+
+```sh
+gh pr merge --squash --delete-branch
+git switch main && git pull
 ```
 
 If it fails, open the failing step's log, fix the problem locally, and make a **new** commit (do not amend a commit you
-have pushed), then push again. If you would rather review changes first, push a branch and open a pull request instead
-of pushing to `main`.
+have pushed), then push again. The whole flow, with the branch names, is in [`CONTRIBUTING.md`](.github/CONTRIBUTING.md).
 
 ## Done checklist
 
@@ -326,7 +343,7 @@ of pushing to `main`.
 - [ ] `make test`, `make lint` and `make docs` pass
 - [ ] The benchmark's growth matches the complexity in the README
 - [ ] The Problem Index lists the problem
-- [ ] One commit with an approved message, pushed, and CI is green
+- [ ] One commit with an approved message, CI is green, and the pull request is merged
 
 ## Variations
 

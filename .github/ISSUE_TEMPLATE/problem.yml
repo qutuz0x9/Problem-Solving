@@ -1,0 +1,73 @@
+name: Problem
+description: A problem to solve that isn't in the weekly plan (a company question, a kata, a friend's suggestion)
+title: "<number>. <title>"
+labels: [problem]
+body:
+  - type: markdown
+    attributes:
+      value: The planned problems come from `/problem-issues`. Don't name the pattern here, finding it is half the problem.
+
+  - type: input
+    id: link
+    attributes:
+      label: Link
+      placeholder: https://leetcode.com/problems/two-sum/
+    validations:
+      required: true
+
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      options:
+        - leetcode
+        - codeforces
+        - codewars
+        - other
+    validations:
+      required: true
+
+  - type: dropdown
+    id: level
+    attributes:
+      label: Level
+      options:
+        - Easy
+        - Medium
+        - Hard
+        - Not rated
+    validations:
+      required: true
+
+  - type: dropdown
+    id: language
+    attributes:
+      label: Language
+      options:
+        - typescript
+        - cpp
+        - javascript
+        - python
+        - go
+        - rust
+    validations:
+      required: true
+
+  - type: textarea
+    id: statement
+    attributes:
+      label: Statement
+      description: Only if the link needs a login or there's no link to it. Use your own words
+
+  - type: checkboxes
+    id: steps
+    attributes:
+      label: My steps
+      description: Leave these empty for now, and tick them in the issue as you go
+      options:
+        - label: "Understand: own words, 2 examples, 1 edge case"
+        - label: Solve by hand on paper
+        - label: Comments first, then code
+        - label: Passed /attempt-review
+        - label: Submitted on the platform
+        - label: Pull request merged, with `Closes` and this issue's number

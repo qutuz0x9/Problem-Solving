@@ -1,0 +1,59 @@
+name: Bug report
+description: A solution, a script or the tooling doesn't work as expected
+title: "fix(<scope>): "
+labels: [bug]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Solution, test or benchmark (problems/)
+        - make targets and scripts (helpers/)
+        - Scaffold templates (helpers/templates/)
+        - Claude Code skills, agents or hooks (.claude/)
+        - CI and GitHub setup (.github/)
+        - Docs
+    validations:
+      required: true
+
+  - type: input
+    id: target
+    attributes:
+      label: Command or problem folder
+      placeholder: make test DIR=problems/leetcode/0219-contains-duplicate-ii
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: For a wrong solution, the input that breaks it
+      placeholder: |
+        1. make new PLATFORM=leetcode LANG=cpp NUM=1 NAME=two-sum
+        2. make lint DIR=problems/leetcode/0001-two-sum
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+      description: Output, error or wrong answer
+      render: text
+    validations:
+      required: true
+
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      placeholder: Linux, Node 24, g++ 15, commit abc1234
