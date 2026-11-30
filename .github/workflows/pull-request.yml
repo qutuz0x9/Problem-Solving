@@ -1,0 +1,39 @@
+name: Pull request
+
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+
+permissions: {}
+
+jobs:
+  conventional-commits:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Check the title follows Conventional Commits
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          pattern='^(feat|fix|docs|style|refactor|perf|test|chore|revert)(\([a-z0-9-]+\))?!?: .+'
+          if [[ ! "$TITLE" =~ $pattern ]]; then
+            echo "::error::PR title \"$TITLE\" must look like: feat(leetcode): solve 0001 two-sum in TypeScript"
+            exit 1
+          fi
+
+  linked-issue:
+    # Only problems must come from an issue. A skipped job counts as passed.
+    if: startsWith(github.head_ref, 'solve/')
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Check the pull request closes its issue
+        env:
+          BODY: ${{ github.event.pull_request.body }}
+        run: |
+          shopt -s nocasematch
+          pattern='(close[sd]?|fix(e[sd])?|resolve[sd]?):? #[0-9]+'
+          if [[ ! "$BODY" =~ $pattern ]]; then
+            echo "::error::Add the issue this problem closes to the PR text, for example: Closes #1"
+            exit 1
+          fi

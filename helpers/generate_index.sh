@@ -52,7 +52,7 @@ while IFS= read -r -d '' solution_file; do
 done < <(find "$REPO_ROOT/problems" -mindepth 3 -maxdepth 3 -type f \
   \( -name 'solution.go' -o -name 'solution.py' -o -name 'solution.js' \
      -o -name 'solution.ts' -o -name 'solution.cpp' -o -name 'solution.rs' \) \
-  -print0 | sort -z)
+  -print0 | LC_ALL=C sort -z) # same order on every machine
 
 if [[ "${#platforms[@]}" -eq 0 ]]; then
   platforms=('_(none yet — run `make new` to add one)_')
