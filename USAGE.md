@@ -9,7 +9,6 @@ For quick reference see also:
 - `WORKFLOW.md` — one problem end to end: create it, use the agents, push it to GitHub
 - `AGENTS_USAGE.md` — how to use the Claude Code agents, with examples and output shapes
 - `problems/README.md` — directory layout & slug/naming conventions
-- `patterns/README.md` — cross-reference index of problem-solving techniques
 
 ---
 
@@ -21,9 +20,6 @@ problems/
   codeforces/<slug>/   # Codeforces problems, slug = <contest+letter>-kebab-title
   codewars/<slug>/     # Codewars kata, slug = freeform kebab-case kata name
   other/<slug>/        # Company/custom questions, slug = freeform kebab-case
-patterns/
-  README.md            # index of techniques -> links to problems that use them
-  two-pointers.md, sliding-window.md, binary-search.md, ...
 helpers/
   templates/<lang>/    # per-language file templates used when scaffolding
   new_problem.sh       # scaffolds a new problem folder (used by `make new`)
@@ -40,7 +36,7 @@ helpers/
   skills/              # Claude Code skills: /git-commit, /problem-readme, /docs-check
   rules/markdown.md    # Markdown conventions Claude follows when it edits a .md file
   hooks/md-check.sh    # lints each .md file Claude edits (wired in .claude/settings.json)
-  agents/              # Claude Code agents: hint-coach, solution-reviewer, test-writer, problem-documenter, benchmark-runner, pattern-tutor
+  agents/              # Claude Code agents: solution-reviewer, test-writer, problem-documenter, benchmark-runner
 .github/workflows/     # CI: runs `make test`, `make lint` and `make docs` on every push/PR
 package.json           # pinned JS/TS tooling (jest, ts-jest, eslint, ...); run `npm install` once
 eslint.config.js       # ESLint flat config for JS/TS problems
@@ -370,14 +366,14 @@ inside the problem folder.
 ```sh
 make index    # regenerates the Problem Index table in README.md
 make docs     # checks the Markdown docs (see section 10)
-git add problems/<platform>/<slug> README.md patterns/
+git add problems/<platform>/<slug> README.md
 ```
 
 Then commit. In Claude Code, `/git-commit` writes a
 [Conventional Commits](https://www.conventionalcommits.org/) message from the
 staged changes and only commits after you approve the exact text, for example
 `feat(leetcode): solve 0001 two-sum in Go`. Its scopes come from the changed
-paths: `leetcode`, `codeforces`, `codewars`, `other`, `patterns`, `helpers`,
+paths: `leetcode`, `codeforces`, `codewars`, `other`, `helpers`,
 `ci`, `docs`, `claude` and `lint`. Without Claude Code, write the same style of
 message with plain `git commit -m "..."`.
 
@@ -412,20 +408,17 @@ git add problems/leetcode/0001-two-sum README.md
 git commit -m "feat(leetcode): solve 0001 two-sum in Go"
 ```
 
-## 5. Cross-referencing a pattern
+## 5. Hints, attempts and pattern notes
 
-If your solution uses a known technique (two pointers, sliding window, binary
-search, DP, BFS/DFS, ...), add a link under the matching file in `patterns/`:
+These aren't in this repo. They live in the Obsidian vault, in `07- Problem Solving`, through four personal Claude Code
+skills, so they work from any folder:
 
-```markdown
-## Problems
-- [leetcode/0001-two-sum](../problems/leetcode/0001-two-sum) (Go)
-```
-
-If the technique doesn't have a file yet, create `patterns/<pattern-name>.md`
-and add it to the index in `patterns/README.md`. In Claude Code, the
-`pattern-tutor` agent can explain a technique (signals, diagram, traced example,
-verified C++ template) and write or audit these files for you.
+| Skill              | What it does                                                                                                                        |
+|--------------------|-------------------------------------------------------------------------------------------------------------------------------------|
+| `/new-problem`     | From a link: asks the language, creates the folder and README, adds starter code and the Obsidian note                              |
+| `/explain-pattern` | Writes a pattern explanation into the vault note, with TypeScript code that was run                                                 |
+| `/hint-coach`      | One hint at a time, levels 0 to 5, never the solution. Saves it in the problem's note                                               |
+| `/attempt-review`  | Tests and saves each attempt. Wrong: one hint. 5 real failures: the full solution. Correct: finishes it, with tests and a benchmark |
 
 ## 6. Makefile reference
 
@@ -510,8 +503,8 @@ variables `NO_COLOR` and `FORCE_COLOR` (and `VERBOSE` for test and lint); see St
 ## 9. Working with Claude Code (optional)
 
 Everything above works without any AI tooling. If you use
-[Claude Code](https://claude.com/claude-code) in this folder, `.claude/` adds three
-skills (slash commands) and six agents that automate the tedious steps around
+[Claude Code](https://claude.com/claude-code) in this folder, `.claude/` adds four
+skills (slash commands) and four agents that automate the tedious steps around
 solving a problem. None of them commits anything on their own.
 
 ### **Skills**
@@ -521,29 +514,27 @@ solving a problem. None of them commits anything on their own.
 | `/problem-readme <url> [lang]`   | Fetches the problem, runs `make new`, and fills the README (Step 4 shortcut)                     |
 | `/docs-check [file ...]`         | Runs `make docs FIX=1` and fixes what the automatic fixers cannot (section 10)                   |
 | `/git-commit`                    | Writes a Conventional Commits message from the staged changes; you approve the exact text first  |
+| `/problem-issues [week]`         | Creates GitHub issues for this week's problems, then guides the branch and pull request          |
 
 **Agents** (Claude picks them when the task fits, or ask for one by name)
 
-| Agent                | Use it to...                                                                                                                                                                            | Can edit files?           |
-|----------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|---------------------------|
-| `hint-coach`         | Get progressive hints when you're stuck, without being shown the solution                                                                                                               | No (read-only)            |
-| `solution-reviewer`  | Review a finished solution: correctness, edge cases, complexity claims, leftover stubs; runs test and lint                                                                              | No (read-only)            |
-| `test-writer`        | Replace the placeholder test with real cases and edge cases, then run test and lint                                                                                                     | Only the test file        |
-| `problem-documenter` | Fill the README's Approach/Complexity, link the problem under `patterns/`, and run `make index`                                                                                         | README, `patterns/`       |
-| `benchmark-runner`   | Write the benchmark's input builder for your problem, run `make bench`, and check growth against your complexity claim                                                                  | Only the benchmark file   |
-| `pattern-tutor`      | Study a pattern by following `.claude/prompts/study-pattern.md` (diagrams, verified C++ example, summary table), say which pattern fits a problem, and write or audit `patterns/` files | Only files in `patterns/` |
+| Agent                | Use it to...                                                                                                           | Can edit files?         |
+|----------------------|------------------------------------------------------------------------------------------------------------------------|-------------------------|
+| `solution-reviewer`  | Review a finished solution: correctness, edge cases, complexity claims, leftover stubs; runs test and lint             | No (read-only)          |
+| `test-writer`        | Replace the placeholder test with real cases and edge cases, then run test and lint                                    | Only the test file      |
+| `problem-documenter` | Fill the README's Approach/Complexity and run `make index`                                                             | README                  |
+| `benchmark-runner`   | Write the benchmark's input builder for your problem, run `make bench`, and check growth against your complexity claim | Only the benchmark file |
 
 ### **A typical session**
 
 ```txt
 /problem-readme https://leetcode.com/problems/contains-duplicate-ii/ cpp
-   ...you solve it (ask hint-coach if you get stuck)...
+   ...you solve it (/hint-coach if you get stuck, /attempt-review for each try)...
 "use test-writer on problems/leetcode/0219-contains-duplicate-ii"
 "use solution-reviewer on problems/leetcode/0219-contains-duplicate-ii"
 "use benchmark-runner on problems/leetcode/0219-contains-duplicate-ii"
-"use pattern-tutor to explain sliding window"
 "use problem-documenter on problems/leetcode/0219-contains-duplicate-ii"
-git add problems/leetcode/0219-contains-duplicate-ii README.md patterns/
+git add problems/leetcode/0219-contains-duplicate-ii README.md
 /git-commit
 ```
 

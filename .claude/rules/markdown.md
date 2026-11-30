@@ -50,5 +50,4 @@ first time. To check one: `make docs FILE=<path>`. To apply the automatic fixes:
 
 ## Before you say you are done
 
-Run `make docs FILE=<the files you changed>` and fix everything it reports. If the change touched a file in `patterns/`
-that has uncommitted edits by the user, keep their text and change only what the linter requires.
+Run `make docs FILE=<the files you changed>` and fix everything it reports.

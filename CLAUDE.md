@@ -65,23 +65,23 @@ make index                                   # regenerate README.md's Problem In
   a test file, a benchmark file, and a `README.md` with Platform/Language/Link/Difficulty/Tags
   plus Problem/Approach/Complexity sections. One language per problem, chosen at scaffold time.
   Slug conventions live in `problems/README.md`.
-- `patterns/<pattern-name>.md` — a cross-reference index of problem-solving techniques (two
-  pointers, sliding window, binary search, DP, BFS/DFS), independent of the platform-based
-  `problems/` organization. Each file has a short description plus a list of links to problems
-  that use that technique. New pattern files must be added to the index in `patterns/README.md`.
 - `.claude/skills/git-commit/` — the `/git-commit` skill: writes a Conventional Commits message
   from the staged changes and only commits after you approve the exact message. Scopes are
-  derived from paths (`leetcode`, `codewars`, `patterns`, `helpers`, `ci`, `docs`, `claude`, `lint`).
-- `.claude/agents/` — custom subagents for the problem workflow: `hint-coach` (hints only, never
-  the solution), `solution-reviewer` (read-only review + `make test`/`make lint`), `test-writer`
-  (replaces the placeholder test with real cases), and `problem-documenter` (README TODOs,
-  `patterns/` link, `make index`), and `benchmark-runner` (writes the benchmark input builder, runs
-  `make bench`, checks growth vs the README's complexity), and `pattern-tutor` (explains patterns
-  by following `.claude/prompts/study-pattern.md`, with ASCII and Mermaid diagrams and a verified C++ example; writes/audits `patterns/` files). None of them commit. `AGENTS_USAGE.md` documents how to use
+  derived from paths (`leetcode`, `codewars`, `helpers`, `ci`, `docs`, `claude`, `lint`).
+- `.claude/agents/` — custom subagents for the problem workflow: `solution-reviewer` (read-only pre-commit review +
+  `make test`/`make lint`, for a solved problem), `test-writer` (replaces the placeholder test with real cases),
+  `problem-documenter` (README TODOs, `make index`), and `benchmark-runner` (writes the benchmark input builder, runs
+  `make bench`, checks growth vs the README's complexity). None of them commit. `AGENTS_USAGE.md` documents how to use
   them, with example outputs and output shapes.
+- The personal skills `/new-problem`, `/explain-pattern`, `/hint-coach` and `/attempt-review` run the solving process
+  and save hints, attempts and pattern explanations to the Obsidian vault, in `07- Problem Solving`. `/new-problem`
+  puts LeetCode's starter code in TypeScript and JavaScript solutions, so the function may not be called `solve`.
 - `.claude/skills/problem-readme/` — the `/problem-readme <url> [lang]` skill: fetches a problem via
   `helpers/fetch_problem.py` (LeetCode GraphQL, Codewars API, Codeforces metadata only), runs `make new`,
   and fills the README (paraphrased statement, verbatim examples/constraints; Approach/Complexity stay TODO).
+- `.claude/skills/problem-issues/` — the `/problem-issues` skill: turns the vault's tasks due this week into GitHub issues
+  (at most 4 open, created only after approval), then guides one branch and one pull request per problem. The vault leads;
+  issue text never contains hints, attempts or results, because the repo is public.
 - `.github/workflows/ci.yml` is the only thing under `.github/`; it runs `make test`, `make lint` and `make docs`.
 
 ## Adding a solved problem (typical flow)
@@ -91,7 +91,6 @@ make index                                   # regenerate README.md's Problem In
 3. Implement the solution, replacing the `TODO`/`unimplemented!`/`NotImplementedError` stub.
 4. Replace the skipped placeholder test with real assertions.
 5. `make test DIR=problems/<platform>/<slug>` and `make lint DIR=problems/<platform>/<slug>`.
-6. If the solution uses a known pattern, add a link to it under the matching file in `patterns/`.
-7. `make index` to refresh the root README table, `make docs` to check the Markdown, then commit.
+6. `make index` to refresh the root README table, `make docs` to check the Markdown, then commit.
 
 Full walkthrough with worked examples: `USAGE.md`.

@@ -1,6 +1,6 @@
 ---
 name: solution-reviewer
-description: Read-only reviewer for one solved (or nearly solved) problem folder. Checks correctness, edge cases, complexity claims in the README, leftover stubs, and language idioms, and runs make test and make lint on that folder. Use after the user finishes a solution and wants it checked before committing.
+description: Read-only reviewer for one solved (or nearly solved) problem folder. Checks correctness, edge cases, complexity claims in the README, leftover stubs, and language idioms, and runs make test and make lint on that folder. Use after a problem is solved and the user wants it checked before committing. While they're still solving, use the attempt-review skill instead, which gives a hint rather than the fix.
 tools: Read, Grep, Glob, Bash
 model: sonnet
 ---
