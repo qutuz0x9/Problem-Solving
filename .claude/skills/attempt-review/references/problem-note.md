@@ -16,23 +16,23 @@ Shared by `hint-coach` and `attempt-review`. The Templater template `Helpers/Tem
 
 Search `06- Problems` recursively for `<number> - *.md`. If there's no note, create it. Take the title, link, level and pattern from the problem's row in the Progress Tracker. Not in the tracker? Use the statement and the pattern `Mixed`.
 
-| Tracker pattern | Folder |
-|---|---|
-| Array | `01- Arrays` |
-| Hash Map | `02- Hash Map` |
-| Prefix Sum | `03- Prefix Sum` |
-| Two Pointers | `04- Two Pointers` |
-| Sliding Window | `05- Sliding Window` |
-| Binary Search | `06- Binary Search` |
-| Stack, Monotonic Stack | `07- Stack` |
-| Linked List | `08- Linked List` |
-| Recursion | `09- Recursion` |
-| Tree | `10- Trees` |
-| Heap | `11- Heap` |
-| Graph | `12- Graphs` |
-| Backtracking | `13- Backtracking` |
-| Dynamic Programming | `14- Dynamic Programming` |
-| Anything else | `15- Mixed` |
+| Tracker pattern        | Folder                    |
+|------------------------|---------------------------|
+| Array                  | `01- Arrays`              |
+| Hash Map               | `02- Hash Map`            |
+| Prefix Sum             | `03- Prefix Sum`          |
+| Two Pointers           | `04- Two Pointers`        |
+| Sliding Window         | `05- Sliding Window`      |
+| Binary Search          | `06- Binary Search`       |
+| Stack, Monotonic Stack | `07- Stack`               |
+| Linked List            | `08- Linked List`         |
+| Recursion              | `09- Recursion`           |
+| Tree                   | `10- Trees`               |
+| Heap                   | `11- Heap`                |
+| Graph                  | `12- Graphs`              |
+| Backtracking           | `13- Backtracking`        |
+| Dynamic Programming    | `14- Dynamic Programming` |
+| Anything else          | `15- Mixed`               |
 
 Remove `\ / : * ? " < > | # ^ [ ]` from the file name, and create the folder if it's missing. Never overwrite an existing note.
 
@@ -160,14 +160,14 @@ A re-solve uses `## Re-solve 1 · date · ✅ Passed` in the same place, with th
 
 One message gives one hint at one level. No level ever contains the full solution: that comes only from `attempt-review`, after 5 real failed attempts.
 
-| Level | Name | Before there's code | When their code has a mistake |
-|---|---|---|---|
-| 0 | Check yourself | Questions only: own words, 2 examples, 1 edge case. Nothing new | Say it fails. Ask what kind of input could break it |
-| 1 | Reframe | The slow way and its cost. Ask what repeats | One failing input with its expected output. Ask them to trace it |
-| 2 | Direction | The family of pattern or data structure, without how to use it | Which part breaks: the loop, a condition, the update or the return |
-| 3 | Key idea | The idea that makes it work, on a different small example | The exact line, as a question about what it does on that input |
-| 4 | Structure | Steps in plain words: what to keep, what changes each step, when to stop. No code | What that line should do, in words |
-| 5 | One line | One line of TypeScript or one piece of syntax | One corrected line |
+| Level | Name           | Before there's code                                                               | When their code has a mistake                                      |
+|-------|----------------|-----------------------------------------------------------------------------------|--------------------------------------------------------------------|
+| 0     | Check yourself | Questions only: own words, 2 examples, 1 edge case. Nothing new                   | Say it fails. Ask what kind of input could break it                |
+| 1     | Reframe        | The slow way and its cost. Ask what repeats                                       | One failing input with its expected output. Ask them to trace it   |
+| 2     | Direction      | The family of pattern or data structure, without how to use it                    | Which part breaks: the loop, a condition, the update or the return |
+| 3     | Key idea       | The idea that makes it work, on a different small example                         | The exact line, as a question about what it does on that input     |
+| 4     | Structure      | Steps in plain words: what to keep, what changes each step, when to stop. No code | What that line should do, in words                                 |
+| 5     | One line       | One line of TypeScript or one piece of syntax                                     | One corrected line                                                 |
 
 **Level 5 limit:** if one line would basically solve the problem (common on warm-ups), show the syntax on a different example, with different variable names.
 
@@ -175,18 +175,18 @@ One message gives one hint at one level. No level ever contains the full solutio
 
 Work it out when the problem is solved:
 
-| Result | Rule |
-|---|---|
-| 🔵 solution | `saw-solution: true` (5 failed attempts, or they saw a solution elsewhere) |
-| 🟡 hint | `hint-level` is 2 or higher |
-| 🟢 alone | Everything else. Level 0–1 only makes them think; a failing test is what LeetCode shows anyway |
+| Result      | Rule                                                                                           |
+|-------------|------------------------------------------------------------------------------------------------|
+| 🔵 solution | `saw-solution: true` (5 failed attempts, or they saw a solution elsewhere)                     |
+| 🟡 hint     | `hint-level` is 2 or higher                                                                    |
+| 🟢 alone    | Everything else. Level 0–1 only makes them think; a failing test is what LeetCode shows anyway |
 
 ## Re-solve dates
 
-| Result | Re-solve 1 | Re-solve 2 |
-|---|---|---|
-| 🟢 | Solved date + 7 days | `—` |
-| 🟡 or 🔵 | Solved date + 3 days | Solved date + 7 days |
-| Warm-up (its tracker cells already show `—`) | `—` | `—` |
+| Result                                       | Re-solve 1           | Re-solve 2           |
+|----------------------------------------------|----------------------|----------------------|
+| 🟢                                           | Solved date + 7 days | `—`                  |
+| 🟡 or 🔵                                     | Solved date + 3 days | Solved date + 7 days |
+| Warm-up (its tracker cells already show `—`) | `—`                  | `—`                  |
 
 Get today's date from `date +%F`, never from memory.

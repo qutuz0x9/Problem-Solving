@@ -94,13 +94,13 @@ These apply for the whole run, to every group:
 
 Read the two-letter code from `git status --short`: the first column is the staged side, the second the unstaged side.
 
-| Code                                     | State                                         |
-| ---------------------------------------- | --------------------------------------------- |
-| Letter in the first column only (`M `)   | staged                                        |
-| Letter in the second column only (` M`)  | unstaged                                      |
-| Letters in both columns (`MM`, `AM`)     | partly staged: some changes staged, some not  |
-| `??`                                     | untracked                                     |
-| `UU`, `AA`, `DD`, `AU`, `UA`, `DU`, `UD` | conflicted: stop (step 1)                     |
+| Code                                                 | State                                        |
+|------------------------------------------------------|----------------------------------------------|
+| Letter in the first column only (`M`, then a space)  | staged                                       |
+| Letter in the second column only (a space, then `M`) | unstaged                                     |
+| Letters in both columns (`MM`, `AM`)                 | partly staged: some changes staged, some not |
+| `??`                                                 | untracked                                    |
+| `UU`, `AA`, `DD`, `AU`, `UA`, `DU`, `UD`             | conflicted: stop (step 1)                    |
 
 Add `deleted` or `renamed from <old path>` to the State cell when it applies.
 

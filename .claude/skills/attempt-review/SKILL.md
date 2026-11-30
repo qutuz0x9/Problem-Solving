@@ -41,15 +41,15 @@ Report only what you really saw. If nothing ran, say so.
 
 ### 3. Verdict
 
-| Verdict | Meaning |
-|---|---|
-| ✅ Correct | All your tests pass |
-| ❌ Wrong answer | A real input gives the wrong output |
-| 💥 Runtime error | It crashes on a real input |
-| 🔧 Doesn't compile | It doesn't build or parse |
-| ⏱️ Too slow | Too slow for the largest allowed input |
+| Verdict             | Meaning                                  |
+|---------------------|------------------------------------------|
+| ✅ Correct          | All your tests pass                      |
+| ❌ Wrong answer     | A real input gives the wrong output      |
+| 💥 Runtime error    | It crashes on a real input               |
+| 🔧 Doesn't compile  | It doesn't build or parse                |
+| ⏱️ Too slow         | Too slow for the largest allowed input   |
 | 📝 Plain-word steps | No code yet: say if the steps would work |
-| ⚠️ Not run | Reviewed by reading only |
+| ⚠️ Not run          | Reviewed by reading only                 |
 
 Correct → go to step 6. More than one mistake? Choose the earliest one in the code, and leave the others for later attempts. It's easier to fix one thing at a time.
 
