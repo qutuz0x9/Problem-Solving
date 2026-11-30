@@ -79,6 +79,9 @@ make index                                   # regenerate README.md's Problem In
 - `.claude/skills/problem-readme/` — the `/problem-readme <url> [lang]` skill: fetches a problem via
   `helpers/fetch_problem.py` (LeetCode GraphQL, Codewars API, Codeforces metadata only), runs `make new`,
   and fills the README (paraphrased statement, verbatim examples/constraints; Approach/Complexity stay TODO).
+- `.claude/skills/problem-issues/` — the `/problem-issues` skill: turns the vault's tasks due this week into GitHub issues
+  (at most 4 open, created only after approval), then guides one branch and one pull request per problem. The vault leads;
+  issue text never contains hints, attempts or results, because the repo is public.
 - `.github/workflows/ci.yml` is the only thing under `.github/`; it runs `make test`, `make lint` and `make docs`.
 
 ## Adding a solved problem (typical flow)

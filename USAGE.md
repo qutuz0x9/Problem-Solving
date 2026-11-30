@@ -503,7 +503,7 @@ variables `NO_COLOR` and `FORCE_COLOR` (and `VERBOSE` for test and lint); see St
 ## 9. Working with Claude Code (optional)
 
 Everything above works without any AI tooling. If you use
-[Claude Code](https://claude.com/claude-code) in this folder, `.claude/` adds three
+[Claude Code](https://claude.com/claude-code) in this folder, `.claude/` adds four
 skills (slash commands) and four agents that automate the tedious steps around
 solving a problem. None of them commits anything on their own.
 
@@ -514,6 +514,7 @@ solving a problem. None of them commits anything on their own.
 | `/problem-readme <url> [lang]`   | Fetches the problem, runs `make new`, and fills the README (Step 4 shortcut)                     |
 | `/docs-check [file ...]`         | Runs `make docs FIX=1` and fixes what the automatic fixers cannot (section 10)                   |
 | `/git-commit`                    | Writes a Conventional Commits message from the staged changes; you approve the exact text first  |
+| `/problem-issues [week]`         | Creates GitHub issues for this week's problems, then guides the branch and pull request          |
 
 **Agents** (Claude picks them when the task fits, or ask for one by name)
 
