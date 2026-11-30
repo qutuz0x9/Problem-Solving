@@ -2,7 +2,7 @@
 name: git-commit
 description: Survey every tracked and untracked change, group related files into logical commits, visualize the groups, and generate a Conventional Commits message for the group the user picks, or for every group in order. Use when the user wants to commit changes.
 disable-model-invocation: true
-allowed-tools: Bash(git status *), Bash(git diff *), Bash(git log *), Bash(git add *), Bash(git restore --staged *), Bash(git commit *)
+allowed-tools: Bash(git status *), Bash(git diff *), Bash(git log *), Bash(git add *), Bash(git restore --staged *), Bash(git commit *), Bash(git switch -c *)
 ---
 
 # Git Commit Skill
@@ -34,6 +34,10 @@ These apply for the whole run, to every group:
    - Run `git status` (long form) once. If it shows a merge, rebase, cherry-pick, revert or bisect in progress, or
      unmerged paths, stop: say what is in progress and that it must be finished or aborted first. Do not group or
      commit.
+   - If it says `On branch main`, stop before staging: `main` only accepts pull requests, so a commit there can't be
+     pushed. Offer, with `AskUserQuestion`, to run `git switch -c <name>` with a name that fits the changes (see the
+     branch names in `.github/CONTRIBUTING.md`). Uncommitted changes come along. For a solved problem, point to
+     `/problem-issues pr` instead.
 2. **Survey everything**
    - Run `git status --short -uall` so every untracked file gets its own line instead of being collapsed into its
      folder. Read each file's state from its two-letter code (see File States).
