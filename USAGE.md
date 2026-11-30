@@ -37,7 +37,7 @@ helpers/
   rules/markdown.md    # Markdown conventions Claude follows when it edits a .md file
   hooks/md-check.sh    # lints each .md file Claude edits (wired in .claude/settings.json)
   agents/              # Claude Code agents: solution-reviewer, test-writer, problem-documenter, benchmark-runner
-.github/workflows/     # CI: runs `make test`, `make lint` and `make docs` on every push/PR
+.github/               # CI and PR checks, issue forms, PR template, CONTRIBUTING.md, Dependabot
 package.json           # pinned JS/TS tooling (jest, ts-jest, eslint, ...); run `npm install` once
 eslint.config.js       # ESLint flat config for JS/TS problems
 Makefile               # thin wrapper: `include helpers/makefile`
@@ -378,6 +378,10 @@ paths: `leetcode`, `codeforces`, `codewars`, `other`, `helpers`,
 message with plain `git commit -m "..."`.
 
 `make index` is idempotent — running it multiple times won't duplicate rows.
+CI fails if the committed table is out of date.
+
+`main` only accepts pull requests. The branch names and the rest of the flow are in
+[`CONTRIBUTING.md`](.github/CONTRIBUTING.md).
 
 ## 4. Full worked example (start to finish)
 

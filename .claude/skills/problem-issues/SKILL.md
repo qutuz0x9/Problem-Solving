@@ -59,16 +59,16 @@ Next step: `/new-problem <url>`, then solve it as usual.
 Run `issues.py problem <number>`. Give only the next command that's needed, with one line on what it does. Wait for them to
 run it, then run the script again and give the next one.
 
-| State                                       | What they do next                                                                                                     |
-|---------------------------------------------|-----------------------------------------------------------------------------------------------------------------------|
-| `note_status` isn't `solved`                | `/attempt-review` first. A pull request is for a finished problem                                                     |
-| `current_branch` isn't `branch`             | `git switch <branch>`, or `start` if the branch doesn't exist                                                         |
-| `uncommitted` isn't empty                   | `/git-commit`, with the footer `Closes #<issue>`                                                                      |
-| Commits, and no pull request                | `git push -u origin HEAD`, then `gh pr create --title "<commit subject>" --body "Closes #<issue>"`                    |
-| Pull request open                           | `gh pr checks --watch` (waits for CI, the automatic tests), then `gh pr merge --squash --delete-branch` if it's green |
-| Pull request merged                         | `git switch main && git pull`, then check that `issue.state` is `CLOSED`                                              |
-| Pull request merged, issue still `OPEN`     | The text had no `Closes #<issue>`. They run `gh issue close <issue>`                                                  |
-| Pull request closed and not merged          | Ask what happened before suggesting anything                                                                          |
+| State                                   | What they do next                                                                                                                           |
+|-----------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------|
+| `note_status` isn't `solved`            | `/attempt-review` first. A pull request is for a finished problem                                                                           |
+| `current_branch` isn't `branch`         | `git switch <branch>`, or `start` if the branch doesn't exist                                                                               |
+| `uncommitted` isn't empty               | `/git-commit`, with the footer `Closes #<issue>`                                                                                            |
+| Commits, and no pull request            | `git push -u origin HEAD`, then `gh pr create --web`. They fill in the template, with `Closes #<issue>` and the commit subject as the title |
+| Pull request open                       | `gh pr checks --watch` (waits for CI, the automatic tests), then `gh pr merge --squash --delete-branch` if it's green                       |
+| Pull request merged                     | `git switch main && git pull`, then check that `issue.state` is `CLOSED`                                                                    |
+| Pull request merged, issue still `OPEN` | The text had no `Closes #<issue>`. They run `gh issue close <issue>`                                                                        |
+| Pull request closed and not merged      | Ask what happened before suggesting anything                                                                                                |
 
 If CI fails, show them how to read it (`gh pr checks`), and ask what they think went wrong before explaining. Never fix
 their solution: that belongs to `/attempt-review`.

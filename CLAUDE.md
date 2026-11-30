@@ -82,7 +82,10 @@ make index                                   # regenerate README.md's Problem In
 - `.claude/skills/problem-issues/` — the `/problem-issues` skill: turns the vault's tasks due this week into GitHub issues
   (at most 4 open, created only after approval), then guides one branch and one pull request per problem. The vault leads;
   issue text never contains hints, attempts or results, because the repo is public.
-- `.github/workflows/ci.yml` is the only thing under `.github/`; it runs `make test`, `make lint` and `make docs`.
+- `.github/` — `main` only accepts squash-merged pull requests. `workflows/ci.yml` runs `make test`, `make lint`,
+  `make docs` and checks that `make index` changes nothing. `workflows/pull-request.yml` checks the title (Conventional
+  Commits) and that a `solve/*` branch closes an issue. Issue forms (problem, bug, task), the PR template, Dependabot
+  (monthly), CODEOWNERS and `SECURITY.md` are there too. `CONTRIBUTING.md` has the branch names and the whole flow.
 
 ## Adding a solved problem (typical flow)
 
