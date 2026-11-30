@@ -3,7 +3,7 @@
 
   issues.py week [--date YYYY-MM-DD]                       preview only, changes nothing
   issues.py week --apply --only 1480,1929 [--resolves]     create exactly these (after the user's yes)
-  issues.py problem 1480                                   facts for `start` and `pr`
+  issues.py problem [1480]                                 facts for `start` and `pr` (default: the solve/ branch I'm on)
   issues.py sync                                           where the vault and GitHub disagree
 
 Rules of this script:
@@ -184,25 +184,51 @@ def apply(plan, only, with_resolves):
     return {"done": done}
 
 
-def problem(number):
+def target_of(target, current):
+    """The problem they mean: a number from the tracker, or the folder of the solve/ branch they are on."""
     rows, _ = mentor.tracker()
-    row = row_for(rows, number)
-    if row is None:
-        sys.exit(f"{number} isn't in the Progress Tracker")
-    issue = next((i for i in issues("problem") if i["title"] == name(row)), None)
-    branch = f"solve/{number:04d}-{slug(row)}"
-    note = next(iter(glob.glob(f"07- Problem Solving/06- Problems/*/{number} - *.md")), None)
+    made = issues("problem")
+    folder = current.removeprefix("solve/") if current.startswith("solve/") else ""
+    lead = re.match(r"\d+", target or folder)
+    same = [r for r in rows if lead and r["number"] == int(lead[0])]
+    if same:
+        # a number can be in two stages: the open issue says which one this is
+        waiting = {i["title"] for i in made if i["state"] == "OPEN"}
+        row = next((r for r in same if name(r) in waiting), row_for(rows, same[0]["number"]))
+        return name(row), row["url"], row["done"], f"{row['number']:04d}-{slug(row)}", made
+    path = next(iter(glob.glob(f"{REPO}/problems/*/{folder}/README.md")), None) if folder else None
+    if path is None:
+        sys.exit(f"{target or 'this branch'} isn't in the Progress Tracker, and no solve/ branch with its folder is checked out")
+    text = open(path, encoding="utf-8").read()
+    title = text.splitlines()[0].lstrip("# ").strip()
+    link = re.search(r"\*\*Link:\*\* <([^>]+)>", text)
+    if "/leetcode/" in path and lead:
+        title = f"{int(lead[0])}. {title}"
+    return title, link[1] if link else None, None, folder, made
+
+
+def problem(target):
+    current = run("git", "branch", "--show-current")
+    title, url, done, folder, made = target_of(target, current)
+    issue = next((i for i in made if i["title"] == title), None)
+    branch = f"solve/{folder}"
+    number = re.match(r"\d*", title)[0]
+    note = next(iter(glob.glob(f"07- Problem Solving/06- Problems/*/{number} - *.md")), None) if number else None
     branches = run("git", "branch", "--format=%(refname:short)").splitlines()
-    return {"title": name(row), "url": row["url"], "done_in_tracker": row["done"],
+    merged = {p["headRefName"] for p in gh_json("pr", "list", "--state", "merged", "--limit", "1000", "--json", "headRefName")}
+    solving = [b for b in branches if b.startswith("solve/") and b != branch]
+    path = next((os.path.relpath(p, REPO) for p in glob.glob(f"{REPO}/problems/*/{folder}")), None)
+    changed = run("git", "status", "--short", "-uall").splitlines()
+    mine = [c for c in changed if c[3:] == "README.md" or path and c[3:].startswith(path + "/")]
+    return {"title": title, "url": url, "done_in_tracker": done,
             "issue": issue and {k: issue[k] for k in ("number", "state", "url")},
-            "branch": branch, "branch_exists": branch in branches, "current_branch": run("git", "branch", "--show-current"),
-            "other_solve_branches": [b for b in branches if b.startswith("solve/") and b != branch],
-            "uncommitted": run("git", "status", "--short").splitlines(),
-            "commits_not_on_main": run("git", "log", "--format=%s", f"main..{branch}").splitlines() if branch in branches else [],
+            "branch": branch, "branch_exists": branch in branches, "current_branch": current,
+            "other_solve_branches": [b for b in solving if b not in merged],
+            "merged_leftovers": [b for b in solving if b in merged],
+            "folder": path, "to_commit": mine, "other_changes": [c for c in changed if c not in mine],
+            "commits_not_on_main": run("git", "log", "--format=%s", f"origin/main..{branch}").splitlines() if branch in branches else [],
             "note_status": mentor.j.front(note).get("problem-status") if note else None,
-            "folder": f"problems/leetcode/{number:04d}-{slug(row)}",
-            "folder_exists": os.path.isdir(f"{REPO}/problems/leetcode/{number:04d}-{slug(row)}"),
-            "pull_requests": gh_json("pr", "list", "--head", branch, "--state", "all", "--json", "number,state,url")}
+            "pull_requests": gh_json("pr", "list", "--head", branch, "--state", "all", "--json", "number,state,url,mergeable")}
 
 
 def sync():
@@ -215,7 +241,8 @@ def sync():
             out.append(f"{tag}: there is more than one issue for this problem")
         seen.add(i["title"])
         if row is None:
-            out.append(f"{tag}: not in the Progress Tracker")
+            if i["state"] == "OPEN":
+                out.append(f"{tag}: not in the Progress Tracker")
         elif row["done"] and i["state"] == "OPEN":
             out.append(f"{tag}: ✅ in the tracker, but the issue is open. Is its pull request merged?")
         elif not row["done"] and i["state"] == "CLOSED" and i["stateReason"] == "COMPLETED":
@@ -235,7 +262,7 @@ if __name__ == "__main__":
     w.add_argument("--apply", action="store_true")
     w.add_argument("--only", default="")
     w.add_argument("--resolves", action="store_true")
-    sub.add_parser("problem").add_argument("number", type=int)
+    sub.add_parser("problem").add_argument("target", nargs="?", default="")
     sub.add_parser("sync")
     a = ap.parse_args()
     if a.cmd == "week":
@@ -243,5 +270,5 @@ if __name__ == "__main__":
         if a.apply:
             result = apply(result, {int(n) for n in a.only.split(",") if n.strip()}, a.resolves)
     else:
-        result = problem(a.number) if a.cmd == "problem" else sync()
+        result = problem(a.target) if a.cmd == "problem" else sync()
     print(json.dumps(result, ensure_ascii=False, indent=1))
