@@ -1,0 +1,35 @@
+name: Task
+description: Tooling, docs or cleanup work that isn't a problem to solve or a bug
+title: "chore(<scope>): "
+body:
+  - type: dropdown
+    id: type
+    attributes:
+      label: Type
+      options:
+        - feat
+        - refactor
+        - docs
+        - test
+        - perf
+        - style
+        - chore
+    validations:
+      required: true
+
+  - type: textarea
+    id: what
+    attributes:
+      label: What and why
+      description: Does it help me solve problems, or does it only feel like progress?
+    validations:
+      required: true
+
+  - type: textarea
+    id: done
+    attributes:
+      label: Done when
+      placeholder: |
+        - [ ] ...
+    validations:
+      required: true
