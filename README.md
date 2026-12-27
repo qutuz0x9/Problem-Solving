@@ -141,5 +141,6 @@ problems back, so docs it writes pass `make docs` the first time.
 | leetcode | [Contains Duplicate II](problems/leetcode/0219-contains-duplicate-ii)     | C++        |
 | leetcode | [Next Greater Element I](problems/leetcode/0496-next-greater-element-i)   | C++        |
 | leetcode | [Running Sum of 1d Array](problems/leetcode/1480-running-sum-of-1d-array) | TypeScript |
+| leetcode | [Concatenation of Array](problems/leetcode/1929-concatenation-of-array)   | TypeScript |
 
 <!-- PROBLEM_INDEX:END -->
