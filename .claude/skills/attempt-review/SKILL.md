@@ -114,7 +114,7 @@ When they answer, finish everything in one go:
 3. **Filed under `Mixed`?** Move the note to its pattern's folder, and set `Pattern`, because the problem is solved and there's nothing left to hide.
 4. **Progress Tracker:** in the problem's row, set `✔` to `✅`, then fill `Result`, `Solved on` (`YYYY-MM-DD`, or it isn't counted) and the re-solve due dates. Change only that row. If the problem appears twice, use the row for today's stage. Not in the tracker? Ask before adding a row.
 5. **Mistake Journal:** add an entry under the heading that matches the pattern, in the format at the top of that note. Don't add it twice.
-6. **Task:** if `07- Problem Solving/Tasks/PS <number> - *.md` exists and is open, set `task-status: done` and `completed: <today>`. Never touch `spent`, `time-log` or `pomodoros`.
+6. **Task:** find the problem's task in `07- Problem Solving/Tasks/`: named `NN- PS - <problem title>.md` (NN is its place in the plan, not the LeetCode number; its body has `[LeetCode <number>]`), or `PS <number> - *.md` for older ones. If it exists and is open, set `task-status: done` and `completed: <today>`. Never touch `spent`, `time-log` or `pomodoros`.
 7. **Repo folder**, if the note has a `code-folder`:
    - If `solution.<ext>` there is still the stub, write the passed code into it. If it holds different code, leave it and ask.
    - Run the `test-writer` and `benchmark-runner` agents on that folder, then `problem-documenter`. If the session isn't in the repo and those agents aren't available, use general-purpose agents, working from the repo, told to follow `<repo>/.claude/agents/<name>.md`.

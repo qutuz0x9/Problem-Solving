@@ -14,7 +14,7 @@ new:
 	@helpers/new_problem.sh PLATFORM=$(call shq,$(PLATFORM)) LANG=$(call shq,$(LANG)) NAME=$(call shq,$(NAME)) $(if $(NUM),NUM=$(call shq,$(NUM))) $(if $(URL),URL=$(call shq,$(URL))) $(if $(TITLE),TITLE=$(call shq,$(TITLE)))
 
 test:
-	@helpers/run_tests.sh $(DIR)
+	@SHOW=$(call shq,$(SHOW)) helpers/run_tests.sh $(DIR)
 
 lint:
 	@helpers/run_lint.sh $(DIR)
