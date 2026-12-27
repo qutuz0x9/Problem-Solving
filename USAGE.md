@@ -246,7 +246,11 @@ Code, the `test-writer` agent can do this for you.
 ```sh
 make test                                          # run every problem's tests
 make test DIR=problems/leetcode/0001-two-sum        # run just this one
+make test DIR=problems/leetcode/0001-two-sum SHOW=all   # also list every test case
 ```
+
+`SHOW=summary` is the default. `SHOW=all` lists each case by name, except in C++, where the assert-based tests have
+no case names.
 
 Each problem prints one line with its result, language and time, followed by
 a summary. Output for a passing Go problem:
@@ -429,7 +433,7 @@ skills, so they work from any folder:
 | Target       | Arguments                                                     | Description                                                  |
 |--------------|---------------------------------------------------------------|--------------------------------------------------------------|
 | `make new`   | `PLATFORM=`, `LANG=`, `NAME=`, `[NUM=]`, `[URL=]`, `[TITLE=]` | Scaffold a new problem folder from templates                 |
-| `make test`  | `[DIR=<problem-path>]`                                        | Run tests for one problem, or all problems if `DIR` omitted  |
+| `make test`  | `[DIR=<problem-path>]`, `[SHOW=summary\|all]`                 | Run tests for one problem, or all problems if `DIR` omitted  |
 | `make lint`  | `[DIR=<problem-path>]`                                        | Lint one problem, or all problems if `DIR` omitted           |
 | `make bench` | `[DIR=<problem-path>]`                                        | Benchmark one problem, or all problems if `DIR` omitted      |
 | `make docs`  | `[FIX=1]`, `[FILE="a.md b.md"]`                               | Check (or fix) Markdown: markdownlint, aligned tables, links |
